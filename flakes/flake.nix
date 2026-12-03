@@ -2,10 +2,10 @@
   description = "Nix Config";
 
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-26.05";
+    nixpkgs.url = "nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "nixpkgs/nixos-unstable";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -31,14 +31,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-bitcoin = {
-      url = "github:fort-nix/nix-bitcoin/release";
-    };
+    # nix-bitcoin = {
+    #   url = "github:fort-nix/nix-bitcoin/release";
+    # };
 
-    hermes-agent = {
-      url = "github:NousResearch/hermes-agent";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
+    # hermes-agent = {
+    #   url = "github:NousResearch/hermes-agent";
+    #   inputs.nixpkgs.follows = "nixpkgs-unstable";
+    # };
   };
 
   outputs = {
@@ -50,8 +50,8 @@
     vscode-server,
     # nixos-06cb-009a-fingerprint-sensor,
     agenix,
-    nix-bitcoin,
-    hermes-agent,
+    # nix-bitcoin,
+    # hermes-agent,
     ...
   } @ inputs: let
     inherit (self) outputs;
