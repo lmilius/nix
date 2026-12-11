@@ -139,6 +139,8 @@ in
   ];
 
   environment.systemPackages = [
+    # CLI for provisioning the first administrator while registration is disabled.
+    config.services.forgejo.package
     pkgs.vim
     pkgs.backblaze-b2
     pkgs.hddtemp
@@ -294,6 +296,7 @@ in
       appdata = {
         paths = [
           "/home/deployer/appdata"
+          "/var/lib/forgejo"
         ];
         exclude = [
           "*.log"
@@ -396,6 +399,42 @@ in
     sshUser = "nixbuilder";
     maxJobs = 12;
     speedFactor = 2;
+  };
+
+  services.forgejo = {
+    enable = true;
+    # Keep NixOS default stateDir (/var/lib/forgejo); included in Borg appdata backup.
+    settings = {
+      server = {
+        HTTP_ADDR = "10.10.200.90";
+        HTTP_PORT = 3000;
+        DOMAIN = "10.10.200.90";
+        ROOT_URL = "http://10.10.200.90:3000/";
+      };
+      actions = {
+        ENABLED = true;
+        DEFAULT_ACTIONS_URL = "github";
+      };
+      service.DISABLE_REGISTRATION = true;
+      repository.DEFAULT_PRIVATE = "private";
+    };
+  };
+
+  services.gitea-actions-runner = {
+    package = pkgs.forgejo-runner;
+    instances.nas = {
+      # After first boot, add a Forgejo-issued token via agenix at this path and enable the instance.
+      enable = false;
+      name = "${hostname}-runner";
+      url = "http://10.10.200.90:3000/";
+      # This agenix secret must be a systemd EnvironmentFile containing TOKEN=<registration-token>.
+      # Only trusted repos/workflows should use this Docker runner; no host label.
+      tokenFile = "/run/agenix/forgejo-runner-token";
+      labels = [
+        "ubuntu-latest:docker://node:24-bookworm"
+      ];
+      settings.runner.capacity = 1;
+    };
   };
 
   system.stateVersion = "24.05";
