@@ -275,6 +275,7 @@
     # pkgs.ghidra
     # pkgs.burpsuite
     pkgs.proton-vpn
+    pkgs.appimage-run
   ];
 
   services.udev.packages = [
