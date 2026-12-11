@@ -420,20 +420,22 @@ in
     };
   };
 
-  services.gitea-actions-runner = {
+  # Keep the runner disabled until Forgejo has started and the runner UUID/token
+  # pair is available. After first boot, set
+  # settings.server.connections.default.url/uuid, add an agenix-backed
+  # secrets.server.connections.default.token_url, then enable this instance.
+  # Restrict this Docker runner to trusted repos/workflows; it has NAS Docker-daemon access.
+  services.forgejo-runner = {
     package = pkgs.forgejo-runner;
     instances.nas = {
-      # After first boot, add a Forgejo-issued token via agenix at this path and enable the instance.
       enable = false;
-      name = "${hostname}-runner";
-      url = "http://10.10.200.90:3000/";
-      # This agenix secret must be a systemd EnvironmentFile containing TOKEN=<registration-token>.
-      # Only trusted repos/workflows should use this Docker runner; no host label.
-      tokenFile = "/run/agenix/forgejo-runner-token";
-      labels = [
-        "ubuntu-latest:docker://node:24-bookworm"
-      ];
-      settings.runner.capacity = 1;
+      settings.runner = {
+        capacity = 1;
+        labels = [
+          "ubuntu-latest:docker://node:24-bookworm"
+        ];
+      };
+      runtimes.docker = true;
     };
   };
 
