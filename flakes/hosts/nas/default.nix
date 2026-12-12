@@ -1,6 +1,9 @@
 { inputs, outputs, lib, config, pkgs, hostname, ... }:
 let
   zfs_tank = "/tank2";
+  forgejoPublicHost = "git.miliushome.com";
+  forgejoNasIp = "10.10.200.90";
+  forgejoInternalUrl = "http://${forgejoNasIp}:3000/";
 in
 {
   imports =
@@ -406,10 +409,12 @@ in
     # Keep NixOS default stateDir (/var/lib/forgejo); included in Borg appdata backup.
     settings = {
       server = {
-        HTTP_ADDR = "10.10.200.90";
+        HTTP_ADDR = forgejoNasIp;
         HTTP_PORT = 3000;
-        DOMAIN = "10.10.200.90";
-        ROOT_URL = "http://10.10.200.90:3000/";
+        DOMAIN = forgejoPublicHost;
+        SSH_DOMAIN = forgejoPublicHost;
+        ROOT_URL = "https://${forgejoPublicHost}/";
+        LOCAL_ROOT_URL = forgejoInternalUrl;
       };
       actions = {
         ENABLED = true;
@@ -421,9 +426,11 @@ in
   };
 
   # Keep the runner disabled until Forgejo has started and the runner UUID/token
-  # pair is available. After first boot, set
-  # settings.server.connections.default.url/uuid, add an agenix-backed
-  # secrets.server.connections.default.token_url, then enable this instance.
+  # pair is available. When adding registration data, set
+  # settings.server.connections.default.url to the direct internal URL
+  # (http://10.10.200.90:3000/) to bypass Traefik during proxy changes; also set
+  # uuid and add an agenix-backed secrets.server.connections.default.token_url,
+  # then enable this instance.
   # Restrict this Docker runner to trusted repos/workflows; it has NAS Docker-daemon access.
   services.forgejo-runner = {
     package = pkgs.forgejo-runner;
