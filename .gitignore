@@ -2,3 +2,4 @@ mnt/
 result
 .stfolder
 *.qcow2
+/.hermes/
