@@ -21,6 +21,15 @@
       outputs.nixosModules.remote_build_server
     ];
 
+  # Bound fallback log growth for containers without an explicit Compose logger.
+  virtualisation.docker.logDriver = "local";
+  virtualisation.docker.daemon.settings = {
+    "log-opts" = {
+      "max-size" = "10m";
+      "max-file" = "3";
+    };
+  };
+
   boot = {
     loader = {
       systemd-boot.enable = true;
